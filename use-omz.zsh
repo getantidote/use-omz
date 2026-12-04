@@ -315,11 +315,17 @@ function bzr_prompt_info {
 }
 
 # lib/cli.zsh
-[[ "${+functions[omz]}" -gt 0 ]] ||
-function omz {
-  source $ZSH/lib/cli.zsh
-  "$0" "$@"
-}
+# Newer OMZ ships the CLI as autoloaded functions/omz (ohmyzsh/ohmyzsh#14071).
+if [[ -r $ZSH/functions/omz ]]; then
+  (( ${fpath[(Ie)$ZSH/functions]} )) || fpath=("$ZSH/functions" $fpath)
+  (( ${fpath[(Ie)$ZSH/completions]} )) || fpath=("$ZSH/completions" $fpath)
+  autoload -Uz $ZSH/functions/*(N.:t)
+elif [[ "${+functions[omz]}" -eq 0 ]]; then
+  function omz {
+    source $ZSH/lib/cli.zsh
+    "$0" "$@"
+  }
+fi
 
 # lib/clipboard.zsh
 [[ "${+functions[detect-clipboard]}" -gt 0 ]] ||

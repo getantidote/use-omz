@@ -1,7 +1,8 @@
 load test_helper
 
+# Deprecated plugins warn on load, same as under OMZ.
 plugin_loads() {
-  zsh_run "source use-omz.zsh && source \$ZSH/lib/*.zsh && plugin-load $1 2>&1 | subenv ZSH"
+  zsh_run "source use-omz.zsh && source \$ZSH/lib/*.zsh && plugin-load $1 2>&1 | subenv ZSH | grep -v 'oh-my-zsh\] The .* plugin is deprecated'"
   [ -z "$output" ]
 }
 

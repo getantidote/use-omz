@@ -1,24 +1,8 @@
-#!/usr/bin/env zsh
-0=${(%):-%N}
-setopt extended_glob
+#!/usr/bin/env bash
+for cmd in git bats; do
+  command -v "$cmd" >/dev/null || { echo "runtests: $cmd not found" >&2; exit 1; }
+done
 
-cd ${0:A:h:h:h}
-
-testfiles=()
-if (( $# > 0 )); then
-  testfiles=($@)
-else
-  testfiles=($PWD/tests/**/test_*.md)
-fi
-
-# foo example test command
-# env -i PATH=$PATH FPATH=$FPATH \
-#  zsh -f -- =clitest --list-run --progress dot --prompt '%' --color always $PWD/tests/foo.md
-
-env -i PATH=$PATH FPATH=$FPATH PAGER=cat ZSH=$PWD/.oh-my-zsh \
-    zsh -f -- \
-    =clitest \
-        --list-run --progress dot --prompt '%' \
-        --color always \
-        --pre-flight 'git --version; print $PWD $VENDOR $OSTYPE =zsh $ZSH_VERSION $ZSH_PATCHLEVEL' \
-        -- $testfiles
+cd "$(dirname "$0")/../.." || exit
+[[ -d .oh-my-zsh ]] || git clone https://github.com/ohmyzsh/ohmyzsh .oh-my-zsh
+exec bats --print-output-on-failure "${@:-tests}"

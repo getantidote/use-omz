@@ -1,0 +1,30 @@
+name: PR check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages and PR body
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pattern='co-authored-by:.*(anthropic|claude|copilot|openai|chatgpt|cursor|codex|gemini|devin|aider)|generated (with|by) .*(claude|copilot|chatgpt|cursor|codex|gemini)'
+          hits=$( { git log --format=%B "$BASE..$HEAD"; printf '%s\n' "$BODY"; } | grep -Ei "$pattern" || true)
+          if [[ -n "$hits" ]]; then
+            echo "::error::AI attribution found. Remove these lines from the commits and PR description:"
+            printf '%s\n' "$hits"
+            exit 1
+          fi
